@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Neverland - Data Pemesan</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+:root{
+--primary:#4160ff;
+--bg:#f4f6fb;
+--text:#111827;
+--border:#d9dce5;
+--card:#ffffff;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+padding-bottom:120px;
+}
+
+.banner{
+width:100%;
+height:220px;
+overflow:hidden;
+background:#ddd;
+}
+
+.banner img{
+width:100%;
+height:100%;
+object-fit:cover;
+display:block;
+}
+
+.container{
+max-width:520px;
+margin:auto;
+}
+
+.card{
+background:var(--card);
+margin:15px;
+padding:20px;
+border-radius:24px;
+box-shadow:0 8px 20px rgba(0,0,0,.05);
+}
+
+.timer-box{
+text-align:center;
+}
+
+.timer-title{
+font-size:14px;
+color:#666;
+margin-bottom:10px;
+}
+
+.timer{
+font-size:34px;
+font-weight:700;
+color:var(--primary);
+}
+
+.card-title{
+font-size:20px;
+font-weight:700;
+margin-bottom:20px;
+}
+
+.input-group{
+margin-bottom:16px;
+}
+
+.input-group label{
+display:block;
+font-size:14px;
+font-weight:600;
+margin-bottom:8px;
+}
+
+.input-group input,
+.input-group select,
+.input-group textarea{
+width:100%;
+padding:14px;
+border:1px solid var(--border);
+border-radius:14px;
+font-size:14px;
+outline:none;
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus{
+border-color:var(--primary);
+}
+
+.input-group textarea{
+height:110px;
+resize:none;
+}
+
+.ticket-holder{
+background:#f8f9ff;
+padding:15px;
+border-radius:16px;
+margin-bottom:12px;
+}
+
+.ticket-holder h4{
+color:var(--primary);
+margin-bottom:10px;
+}
+
+.summary-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:14px;
+}
+
+.summary-item .label{
+color:#666;
+}
+
+.summary-item .value{
+font-weight:600;
+}
+
+.checkbox-area{
+display:flex;
+gap:10px;
+align-items:flex-start;
+margin-top:15px;
+}
+
+.checkbox-area input{
+margin-top:4px;
+}
+
+.footer-bar{
+position:fixed;
+left:0;
+right:0;
+bottom:0;
+background:#fff;
+padding:16px;
+box-shadow:0 -4px 20px rgba(0,0,0,.08);
+z-index:50;
+}
+
+.total-box{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:12px;
+}
+
+.total-title{
+font-size:14px;
+color:#666;
+}
+
+.total-price{
+font-size:22px;
+font-weight:700;
+color:var(--primary);
+}
+
+.pay-btn{
+width:100%;
+border:none;
+border-radius:16px;
+padding:18px;
+font-size:18px;
+font-weight:700;
+background:#c8d0ff;
+color:#fff;
+cursor:not-allowed;
+transition:.3s;
+}
+
+.pay-btn.active{
+background:var(--primary);
+cursor:pointer;
+}
+
+.loading{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.85);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:99999;
+backdrop-filter:blur(6px);
+}
+
+.loading-content{
+text-align:center;
+color:white;
+}
+
+.loading-logo{
+font-size:34px;
+font-weight:700;
+margin-bottom:18px;
+}
+
+.spinner{
+width:90px;
+height:90px;
+border-radius:50%;
+border:8px solid rgba(255,255,255,.2);
+border-top:8px solid white;
+animation:spin 1s linear infinite;
+margin:auto;
+margin-bottom:20px;
+}
+
+.loading-title{
+font-size:22px;
+font-weight:700;
+margin-bottom:8px;
+}
+
+.loading-sub{
+opacity:.8;
+}
+
+@keyframes spin{
+100%{
+transform:rotate(360deg);
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="banner">
+<img src="banner.png" alt="Banner Event">
+</div>
+
+<div class="container">
+
+<div class="card timer-box">
+<div class="timer-title">
+Sisa Waktu Pengisian Data
+</div>
+
+<div class="timer" id="timer">
+10:00
+</div>
+</div>
+
+<div class="card">
+
+<div class="card-title">
+Data Pemesan
+</div>
+
+<div class="input-group">
+<label>Nama Lengkap</label>
+<input type="text" id="nama">
+</div>
+
+<div class="input-group">
+<label>Jenis Identitas</label>
+<select id="jenisIdentitas">
+<option value="">Pilih Identitas</option>
+<option>KTP</option>
+<option>SIM</option>
+<option>Paspor</option>
+<option>Kartu Pelajar</option>
+</select>
+</div>
+
+<div class="input-group">
+<label>Nomor Identitas</label>
+<input type="text" id="nomorIdentitas">
+</div>
+
+<div class="input-group">
+<label>Email</label>
+<input type="email" id="email">
+</div>
+
+<div class="input-group">
+<label>No. Whatsapp</label>
+<input type="tel" id="whatsapp">
+</div>
+
+<div class="input-group">
+<label>Alamat Lengkap</label>
+<textarea id="alamat"></textarea>
+</div>
+
+</div>
+<!-- =========================================
+DATA PEMEGANG TIKET TAMBAHAN
+========================================= -->
+
+<div class="card">
+
+<div class="card-title">
+Data Pemegang Tiket Tambahan
+</div>
+
+<p style="font-size:14px;color:#666;margin-bottom:15px;">
+Pemesan otomatis menjadi Pemegang Tiket #1
+</p>
+
+<div id="holderContainer"></div>
+
+</div>
+
+<!-- =========================================
+RINGKASAN PESANAN
+========================================= -->
+
+<div class="card">
+
+<div class="card-title">
+Ringkasan Pesanan
+</div>
+
+<div class="summary-item">
+<div class="label">Jenis Tiket</div>
+<div class="value" id="jenisTiket">
+NORMAL FESTIVAL
+</div>
+</div>
+
+<div class="summary-item">
+<div class="label">Kategori Tiket</div>
+<div class="value" id="kategoriTiket">
+FESTIVAL
+</div>
+</div>
+
+<div class="summary-item">
+<div class="label">Jumlah Tiket</div>
+<div class="value" id="jumlahTiket">
+1
+</div>
+</div>
+
+<div class="summary-item">
+<div class="label">Total Pembayaran</div>
+<div class="value" id="totalPembayaran">
+Rp0
+</div>
+</div>
+
+<div class="checkbox-area">
+
+<input
+type="checkbox"
+id="agree">
+
+<label for="agree">
+Saya menyatakan seluruh data yang saya isi benar
+</label>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- =========================================
+BOTTOM BAR
+========================================= -->
+
+<div class="footer-bar">
+
+<div class="total-box">
+
+<div>
+
+<div class="total-title">
+Total Pembayaran
+</div>
+
+<div
+class="total-price"
+id="footerTotal">
+Rp0
+</div>
+
+</div>
+
+</div>
+
+<button
+class="pay-btn"
+id="payBtn"
+disabled>
+
+Bayar Sekarang
+
+</button>
+
+</div>
+
+<!-- =========================================
+LOADING OVERLAY
+========================================= -->
+
+<div
+class="loading"
+id="loading">
+
+<div class="loading-content">
+
+<div class="loading-logo">
+NEVERLAND
+</div>
+
+<div class="spinner"></div>
+
+<div class="loading-title">
+Mempersiapkan QR Pembayaran
+</div>
+
+<div class="loading-sub">
+Mohon Tunggu...
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================================
+AMBIL DATA DARI INDEX.HTML
+========================================= */
+
+const jumlahTiket =
+parseInt(
+localStorage.getItem(
+'jumlahTiket'
+)
+) || 1;
+
+const totalHarga =
+localStorage.getItem(
+'total_harga'
+) || 'Rp0';
+
+const jenisTiket =
+localStorage.getItem(
+'jenisTiket'
+) || 'NORMAL FESTIVAL';
+
+const kategoriTiket =
+localStorage.getItem(
+'kategoriTiket'
+) || 'FESTIVAL';
+
+document
+.getElementById(
+'jumlahTiket'
+).innerText =
+jumlahTiket;
+
+document
+.getElementById(
+'totalPembayaran'
+).innerText =
+totalHarga;
+
+document
+.getElementById(
+'footerTotal'
+).innerText =
+totalHarga;
+
+document
+.getElementById(
+'jenisTiket'
+).innerText =
+jenisTiket;
+
+document
+.getElementById(
+'kategoriTiket'
+).innerText =
+kategoriTiket;
+
+/* =========================================
+GENERATE PEMEGANG TIKET
+========================================= */
+
+const holderContainer =
+document.getElementById(
+'holderContainer'
+);
+
+for(
+let i=2;
+i<=jumlahTiket;
+i++
+){
+
+holderContainer.innerHTML += `
+
+<div class="ticket-holder">
+
+<h4>
+Nama Pemegang Tiket #${i}
+</h4>
+
+<input
+type="text"
+class="holder-name"
+placeholder="Masukkan Nama">
+
+</div>
+
+`;
+
+}
+/* =========================================
+VALIDASI ANGKA
+========================================= */
+
+document
+.getElementById(
+'nomorIdentitas'
+)
+.addEventListener(
+'input',
+function(){
+
+this.value =
+this.value.replace(
+/[^0-9]/g,
+''
+);
+
+}
+);
+
+document
+.getElementById(
+'whatsapp'
+)
+.addEventListener(
+'input',
+function(){
+
+this.value =
+this.value.replace(
+/[^0-9]/g,
+''
+);
+
+}
+);
+
+/* =========================================
+TIMER 10 MENIT
+========================================= */
+
+let duration = 600;
+
+const timerInterval =
+setInterval(()=>{
+
+let minutes =
+Math.floor(
+duration / 60
+);
+
+let seconds =
+duration % 60;
+
+document
+.getElementById(
+'timer'
+)
+.innerText =
+
+String(minutes)
+.padStart(2,'0')
+
++
+
+':'
+
++
+
+String(seconds)
+.padStart(2,'0');
+
+if(duration > 0){
+
+duration--;
+
+}else{
+
+clearInterval(
+timerInterval
+);
+
+alert(
+'Waktu pengisian data telah habis. Silakan ulangi pemesanan.'
+);
+
+window.location.href =
+'index.html';
+
+}
+
+},1000);
+
+/* =========================================
+VALIDASI FORM
+========================================= */
+
+const requiredFields = [
+
+'nama',
+'jenisIdentitas',
+'nomorIdentitas',
+'email',
+'whatsapp',
+'alamat'
+
+];
+
+function validateForm(){
+
+let valid = true;
+
+/* field utama */
+
+requiredFields.forEach(id=>{
+
+const value =
+document
+.getElementById(id)
+.value
+.trim();
+
+if(value === ''){
+
+valid = false;
+
+}
+
+});
+
+/* email */
+
+const emailValue =
+document
+.getElementById(
+'email'
+)
+.value
+.trim();
+
+const emailRegex =
+/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if(
+!emailRegex.test(
+emailValue
+)
+){
+
+valid = false;
+
+}
+
+/* pemegang tiket */
+
+document
+.querySelectorAll(
+'.holder-name'
+)
+.forEach(input=>{
+
+if(
+input.value.trim()
+=== ''
+){
+
+valid = false;
+
+}
+
+});
+
+/* checkbox */
+
+if(
+!document
+.getElementById(
+'agree'
+)
+.checked
+){
+
+valid = false;
+
+}
+
+/* tombol */
+
+const payBtn =
+document
+.getElementById(
+'payBtn'
+);
+
+if(valid){
+
+payBtn.disabled =
+false;
+
+payBtn.classList.add(
+'active'
+);
+
+}else{
+
+payBtn.disabled =
+true;
+
+payBtn.classList.remove(
+'active'
+);
+
+}
+
+}
+
+/* =========================================
+LISTENER
+========================================= */
+
+document
+.addEventListener(
+'input',
+validateForm
+);
+
+document
+.addEventListener(
+'change',
+validateForm
+);
+
+/* =========================================
+BAYAR SEKARANG
+========================================= */
+
+document
+.getElementById(
+'payBtn'
+)
+.addEventListener(
+'click',
+()=>{
+
+if(
+document
+.getElementById(
+'payBtn'
+)
+.disabled
+){
+
+return;
+
+}
+
+/* simpan data */
+
+localStorage.setItem(
+'namaPemesan',
+document
+.getElementById(
+'nama'
+)
+.value
+);
+
+localStorage.setItem(
+'emailPemesan',
+document
+.getElementById(
+'email'
+)
+.value
+);
+
+localStorage.setItem(
+'whatsappPemesan',
+document
+.getElementById(
+'whatsapp'
+)
+.value
+);
+
+localStorage.setItem(
+'jenisIdentitas',
+document
+.getElementById(
+'jenisIdentitas'
+)
+.value
+);
+
+localStorage.setItem(
+'nomorIdentitas',
+document
+.getElementById(
+'nomorIdentitas'
+)
+.value
+);
+
+localStorage.setItem(
+'alamatPemesan',
+document
+.getElementById(
+'alamat'
+)
+.value
+);
+
+/* simpan pemegang tiket */
+
+const holders = [];
+
+document
+.querySelectorAll(
+'.holder-name'
+)
+.forEach(item=>{
+
+holders.push(
+item.value
+);
+
+});
+
+localStorage.setItem(
+'holderTickets',
+JSON.stringify(
+holders
+)
+);
+
+/* loading */
+
+document
+.getElementById(
+'loading'
+)
+.style.display =
+'flex';
+
+/* redirect */
+
+setTimeout(()=>{
+
+window.location.href =
+'qris.html';
+
+},5000);
+
+}
+);
+
+</script>
+
+</body>
+</html>
